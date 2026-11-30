@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.6 — 2026-11-30
 
 - German interface, including cutting plans, labels and export dialogs,
   following IngeTrazo's language setting. Translated by Johannes

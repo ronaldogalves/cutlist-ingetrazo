@@ -33,3 +33,4 @@ desktop.ini
 # Personal secrets: never in the repository
 github-recovery-codes.txt
 *recovery-codes*
+/Logo.ai
