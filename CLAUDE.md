@@ -60,7 +60,7 @@ cutlist/
 without IngeTrazo**. That keeps tests fast and limits the blast radius when
 IngeTrazo's API changes to `host/`.
 
-## IngeTrazo facts we rely on (verified at IngeTrazo 0.6.3.2, tag v0.6.3.2, commit 78defb9 — 2026-11-23)
+## IngeTrazo facts we rely on (verified at IngeTrazo 0.6.4.2, tag v0.6.4.2, commit 65e2ed8 — 2026-11-30)
 
 - Plugin entry: a package (`cutlist/__init__.py`) in the user plugins
   folder — `%APPDATA%\ingetrazo\plugins\` on Windows,
@@ -107,6 +107,17 @@ IngeTrazo's API changes to `host/`.
   in the Browser), `add_pickable`, `add_file_opener`,
   `enter_workspace` (shows our own document in the viewport instead of
   the model — a possible home for cutting diagrams).
+- Component names: since 0.6.4 a definition has its own name
+  (`group.definition`); `group.name` is still the copy's own, the one a
+  cut list shows.
+- Engine: since 0.6.4 the topology engine runs in Rust when the build has
+  `ingetrazo_core` (source checkouts fall back to Python). To test with
+  it, put the installed app's `_internal/ingetrazo_core` folder on
+  `PYTHONPATH` and set `INGETRAZO_RUST=1`.
+- **WinError 448 on our dev junction**: an IngeTrazo launched by its
+  installer's last page inherits Inno Setup's RedirectionGuard, which
+  refuses junctions made without admin rights. Close it and start it from
+  the Start menu. Real (installed) plugin folders are not affected.
 - Geometry: `scene.groups` (top level), `scene.loose_mesh` (a property: the
   real loose mesh whatever the edit context), `scene.placements()` (every
   visible group and nested placement with its world matrix). Lengths are
@@ -170,7 +181,7 @@ OneDrive.
 
 ```powershell
 # IngeTrazo source at the tested tag (update: delete the folder, re-clone)
-git clone --depth 1 --branch v0.6.3.2 https://github.com/ingelibre/ingetrazo.git ingetrazo
+git clone --depth 1 --branch v0.6.4.2 https://github.com/ingelibre/ingetrazo.git ingetrazo
 # Environment outside OneDrive (3.12 is what IngeTrazo bundles; 3.13 is fine for tests)
 py -m venv $HOME\.venvs\cutlist
 & $HOME\.venvs\cutlist\Scripts\python.exe -m pip install -r ingetrazo\requirements.txt ruff
@@ -190,7 +201,7 @@ redirected (verified).
 ### Linux
 
 ```bash
-git clone --depth 1 --branch v0.6.3.2 https://github.com/ingelibre/ingetrazo.git ingetrazo
+git clone --depth 1 --branch v0.6.4.2 https://github.com/ingelibre/ingetrazo.git ingetrazo
 python3 -m venv ~/.venvs/cutlist && . ~/.venvs/cutlist/bin/activate
 pip install -r ingetrazo/requirements.txt ruff
 ln -sfn "$PWD/cutlist" ~/.local/share/ingetrazo/plugins/cutlist

@@ -3,7 +3,9 @@
 ## Unreleased
 
 - German interface, including cutting plans, labels and export dialogs,
-  following IngeTrazo's language setting.
+  following IngeTrazo's language setting. Translated by Johannes
+  Börnsen (#5, #6).
+- Tested with IngeTrazo 0.6.4.2.
 
 ## 0.2.5 — 2026-11-26
 
