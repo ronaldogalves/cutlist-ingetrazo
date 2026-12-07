@@ -10,8 +10,11 @@ from cutlist.model.materials import Library, MaterialSpec, Role
 from cutlist.model.parts import (
     Excluded,
     Flag,
+    Kind,
     PartOverride,
     RawPart,
+    board_uid,
+    painted_coverings,
     read_part,
 )
 from tests.boxes import box
@@ -155,3 +158,44 @@ def test_a_covering_s_thickness_is_not_the_board_s():
     p = read_part(raw(box(0.7, 0.4, 0.0188, default="MDF",
                           paint={"T+": "Formica"})), specs)
     assert Flag.ODD_THICKNESS not in p.flags
+
+
+def test_a_board_modelled_without_its_painted_laminate_is_not_odd():
+    # Regression (Apê Theodora 03, 2026-12-07): an 18 mm plywood top with
+    # 0.8 mm laminate painted on was flagged, as if it were 17.2 mm.
+    specs = Library({
+        "Plywood": MaterialSpec("Plywood", thicknesses=(0.015, 0.018)),
+        "MD26": MaterialSpec("MD26", role=Role.COVERING, thickness=0.0008)})
+    p = read_part(raw(box(1.7, 0.68, 0.018, default="Plywood",
+                          paint={"T+": "MD26"})), specs)
+    assert Flag.ODD_THICKNESS not in p.flags
+    off = read_part(raw(box(1.7, 0.68, 0.010, default="Plywood",
+                            paint={"T+": "MD26"})), specs)
+    assert Flag.ODD_THICKNESS in off.flags
+
+
+def test_laminate_painted_on_a_board_becomes_a_piece():
+    # Regression (Apê Theodora 03, 2026-12-07): MD26 painted on AB_TAMPO's
+    # top was named on the part but never counted or laid out (D-020).
+    specs = Library({
+        "Plywood": MaterialSpec("Plywood"),
+        "MD26": MaterialSpec("MD26", role=Role.COVERING, thickness=0.0008,
+                             oversize=0.01),
+        "Fita": MaterialSpec("Fita", role=Role.EDGE_BAND)})
+    board = read_part(raw(box(1.7, 0.68, 0.018, default="Plywood",
+                              paint={"T+": "MD26", "T-": "MD26",
+                                     "W+": "Fita"}), name="AB_TAMPO"),
+                      specs)
+    pieces = painted_coverings([board], specs)
+    assert [p.uid for p in pieces] == ["u1/face1", "u1/face2"]
+    p = pieces[0]
+    assert (p.kind, p.core, p.name) == (Kind.COVERING, "MD26", "AB_TAMPO")
+    assert (p.length, p.width) == pytest.approx((1.7, 0.68))
+    assert p.thickness == 0.0008 and p.exact_thickness
+    assert (p.extra_length, p.extra_width) == pytest.approx((0.02, 0.02))
+    assert p.painted_on == "u1" and board_uid(p.uid) == "u1"
+    # Bands are already counted on the edges; an excluded board buys none.
+    excluded = read_part(raw(box(1.7, 0.68, 0.018, default="Plywood",
+                                 paint={"T+": "MD26"})), specs,
+                         PartOverride(exclude=True))
+    assert painted_coverings([excluded], specs) == []

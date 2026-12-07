@@ -59,6 +59,26 @@ def test_it_lays_out_every_board(qt_app, win, ready):
     w.close()
 
 
+def test_every_sheet_can_be_scrolled_to(qt_app, win, ready):
+    # Regression (Ronaldo, 2026-12-07): with many sheets the canvas kept
+    # the height of the first layout until the window was resized.
+    scene = win.viewport.scene
+    scene.groups += [board(1.2, 0.8, 0.015, at=(i * 2, 0, 0), name="Big")
+                     for i in range(12)]
+    c = controller(win)
+    c.store.save_materials([plugin("model.materials").MaterialSpec(
+        "MDF Branco", stocks=((1.3, 0.9),))], remember=False)
+    panel_of(win).refresh_button.click()
+    w = opened(qt_app, c)
+    canvas = w.canvas
+    assert len(canvas.blocks) >= 1
+    canvas.set_board(canvas.board, False)        # one block per sheet
+    qt_app.processEvents()
+    assert len(canvas.blocks) == 12
+    assert canvas.height() >= int(canvas.height_mm * canvas.k()) - 1
+    w.close()
+
+
 def test_a_board_without_sheet_size_is_asked_once(qt_app, win, ready,
                                                   monkeypatch):
     c = model(win, sheets=False)

@@ -533,3 +533,26 @@ or band as an object of its own over the stack.
 
 Benchmark note: OpenCutList reads veneer and edge banding from the
 board's faces only.
+
+## D-020 — Laminate painted on a face is bought like laminate drawn
+
+*2026-12-07 · accepted · Ronaldo · completes D-007 §8, amends D-007 §5*
+
+Painted laminate was named on its board ("F1: MD26") but never counted
+or laid out; only laminate drawn as a piece of its own was (D-019). The
+two ways of modelling the same top must give the same bill of materials.
+
+1. **Each face painted with a Covering becomes a piece** of that
+   covering: the board's length × width, the covering's oversize on each
+   side, its thickness the covering's when set up. It joins the
+   covering's section and is laid out on its sheets like a drawn piece.
+   Nothing is built in the model; the piece exists only in the list.
+2. **It belongs to its board.** It takes the board's name, tag, grain
+   and rotation settings; highlighting it, or opening its settings,
+   shows the board. An excluded board buys no laminate.
+3. **The board is checked either way** (amends D-007 §5, instead of a
+   per-model size convention): its thickness matches a listed one with
+   or without the painted coverings' thickness, since some model the
+   finished part and others the bare board.
+4. Edge bands painted on edges were already counted (D-017); nothing
+   changes for them.

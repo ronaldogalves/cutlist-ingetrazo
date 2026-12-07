@@ -208,7 +208,7 @@ class SheetsCanvas(QWidget):
         y = 4.0
         if self.board is None:
             self.height_mm = 10.0
-            self.updateGeometry()
+            self._fit_height()
             return
         o = self.options
         t = TEXT.get(o.text, TEXT["compact"])
@@ -239,6 +239,14 @@ class SheetsCanvas(QWidget):
             self.blocks.append((sheet, count, shapes + seq, y - t * 1.8))
             y += used + seq_h + 8.0
         self.height_mm = y
+        self._fit_height()
+
+    def _fit_height(self) -> None:
+        """As tall as the drawing, so the scroll area reaches every sheet.
+        Set after each layout, not only on resize: a board with more
+        sheets than the first one shown could not be scrolled to its end
+        until the window was resized (Ronaldo, 2026-12-07)."""
+        self.setMinimumHeight(int(self.height_mm * self.k()))
         self.updateGeometry()
 
     def k(self) -> float:

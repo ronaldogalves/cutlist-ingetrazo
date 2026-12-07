@@ -19,7 +19,7 @@ from .. import i18n
 from ..i18n import tr
 from ..model.grouping import build
 from ..model.overlap import mark_double_covers
-from ..model.parts import RawPart, read_part
+from ..model.parts import RawPart, board_uid, painted_coverings, read_part
 from ..model.settings import Settings
 from ..model.text import set_unit_source
 from .extract import extract
@@ -181,7 +181,6 @@ class Controller:
         self.highlight: list[str] = []
         self.outlines: dict = {}
         self.groups: dict = {}
-        self.materials_seen: set[str] = set()
         self.tags_seen: set[str] = set()
         # The last list read, for the export window and the dialogs.
         self.cut_list = None
@@ -231,6 +230,7 @@ class Controller:
             parts = mark_double_covers(
                 [read_part(r, library, overrides.get(r.uid))
                  for r in renamed(ex.parts, numbers)])
+            parts += painted_coverings(parts, library)
             cut_list = build(parts, settings.tolerance,
                              by_name=not settings.merge_by_size)
             self.panel.set_formatters(*length_formats(settings),
@@ -248,7 +248,6 @@ class Controller:
         self.parts = {p.uid: p for p in parts}
         self.overrides = overrides
         self.library = library
-        self.materials_seen = ex.materials
         self.tags_seen = ex.tags
         self.highlight = []
         self.panel.set_tags(ex.tags, settings.excluded_tags)
@@ -282,13 +281,24 @@ class Controller:
             self.refresh(ask=True)
 
     # ---- dialogs ---------------------------------------------------------
+    def model_materials(self) -> set[str]:
+        """Every material on the whole model's parts, whatever the selection
+        and the tag filter, plus those already set up for this model: a
+        material can be set up before its parts are selected, and one set
+        up does not vanish from the list when nothing selected uses it."""
+        ex = extract(self.app.scene, use_selection=False,
+                     excluded_tags=frozenset(), include_groups=True,
+                     outline_uids=set())
+        return ex.materials | set(self.store.doc_data().get("materials")
+                                  or {})
+
     def open_materials(self, focus=None) -> None:
         from ..ui.dialogs import MaterialsDialog
 
         def run():
             library = self.store.library()
             templates = self.store.sheet_templates()
-            dlg = MaterialsDialog(set(self.materials_seen), library, focus,
+            dlg = MaterialsDialog(self.model_materials(), library, focus,
                                   sources=self.store.material_sources(),
                                   templates=templates,
                                   parent=self.app.window)
@@ -340,8 +350,13 @@ class Controller:
         self._guard(run)
 
     def open_part_settings(self, uids) -> None:
-        self.open_part_settings_for([self.groups[u] for u in uids
-                                     if u in self.groups])
+        self.open_part_settings_for(self._groups_of(uids))
+
+    def _groups_of(self, uids) -> list:
+        """The model's groups behind cut-list uids, once each: laminate
+        painted on a board (D-020) is that board."""
+        seen = dict.fromkeys(board_uid(u) for u in uids)
+        return [self.groups[u] for u in seen if u in self.groups]
 
     def open_part_settings_for(self, groups) -> bool:
         """True when the parts changed."""
@@ -507,9 +522,10 @@ class Controller:
                                       if r.auto_named])
         self.groups = {**self.groups, **ex.groups}
         self.outlines = {**self.outlines, **ex.outlines}
-        return {p.uid: p for p in mark_double_covers(
+        parts = mark_double_covers(
             [read_part(r, library, overrides.get(r.uid))
-             for r in renamed(ex.parts, numbers)])}
+             for r in renamed(ex.parts, numbers)])
+        return {p.uid: p for p in parts + painted_coverings(parts, library)}
 
     def diagram_session(self):
         from datetime import date
@@ -601,7 +617,7 @@ class Controller:
 
         def run():
             parts = self.model_parts()
-            groups = [self.groups[u] for u in uids if u in self.groups]
+            groups = self._groups_of(uids)
             if not groups:
                 return False
             if action == "settings":
@@ -662,7 +678,7 @@ class Controller:
         parts = self.model_parts()
         library = self.store.library()
         fields = self.store.fields()
-        groups = [self.groups[u] for u, *_ in entries if u in self.groups]
+        groups = self._groups_of(u for u, *_ in entries)
         overrides = self.store.overrides(groups)
         path = self.model_path()
         model = path.stem if path else ""
@@ -671,7 +687,7 @@ class Controller:
             p = parts.get(uid)
             if p is None:
                 continue
-            over = overrides.get(uid)
+            over = overrides.get(board_uid(uid))
             values = fields.values(p.tag, over.field_values if over else None)
             info = " · ".join(v for v in [model, *values.values()] if v)
             cut = None
@@ -724,7 +740,7 @@ class Controller:
 
     # ---- the viewport highlight ----------------------------------------
     def set_highlight(self, uids) -> None:
-        self.highlight = list(uids)
+        self.highlight = list(dict.fromkeys(board_uid(u) for u in uids))
         self.app.viewport.update()
 
     def draw(self, viewport, painter) -> None:
