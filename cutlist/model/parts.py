@@ -185,6 +185,9 @@ class Part:
     #: and grouped as typed, never rounded to the size tolerance (0.6 and
     #: 0.8 mm laminate are different products).
     exact_thickness: bool = False
+    #: A covering painted on a board's face, listed as a piece of its own
+    #: (D-020): the uid of that board. ``None`` for a part of the model.
+    painted_on: str | None = None
     measured: Measured | None = field(default=None, compare=False, repr=False)
 
     @property
@@ -255,12 +258,16 @@ def _odd_thickness(thickness: float, core: str | None, faces, lib: Library
     spec = lib.get(core)
     if spec is None or not spec.thicknesses:
         return False
+    # Some model the finished part (18.8 mm: board and laminate), others
+    # the board alone with the laminate only painted on (18 mm, Ronaldo's
+    # practice). Either matches.
+    under = thickness
     for name in faces:
         cover = lib.get(name)
         if cover is not None:
-            thickness -= cover.thickness
-    return all(abs(thickness - t) > THICKNESS_SLACK
-               for t in spec.thicknesses)
+            under -= cover.thickness
+    return all(abs(x - t) > THICKNESS_SLACK
+               for t in spec.thicknesses for x in (thickness, under))
 
 
 def _narrow_band(thickness: float, edges, lib: Library) -> bool:
@@ -326,6 +333,43 @@ def _read_piece(raw: RawPart, m: Measured, name: str, lib: Library,
         extra_width=over.extra_width if over.extra_width is not None
         else extra,
         kind=kind, measured=m)
+
+
+#: Joins a board's uid to the face its painted covering is on (group uids
+#: are hex, so the two never clash).
+PAINTED_SEP = "/"
+
+
+def board_uid(uid: str) -> str:
+    """The model part behind a cut-list uid: a painted covering's board."""
+    return uid.split(PAINTED_SEP, 1)[0]
+
+
+def painted_coverings(parts: list[Part], lib: Library) -> list[Part]:
+    """A piece for every covering painted on a board's face (D-020), so
+    laminate painted on is bought and laid out like laminate drawn on its
+    own. Nothing is built in the model: the piece is the board's length ×
+    width, plus the covering's oversize on each side; its thickness is the
+    covering's when set up."""
+    out = []
+    for p in parts:
+        if p.kind is not Kind.BOARD or p.excluded is not None:
+            continue
+        for slot, name in (("face1", p.face1), ("face2", p.face2)):
+            spec = lib.get(name)
+            if spec is None or spec.role is not Role.COVERING:
+                continue
+            extra = 2 * spec.oversize
+            out.append(Part(
+                uid=f"{p.uid}{PAINTED_SEP}{slot}", name=p.name,
+                length=p.length, width=p.width, thickness=spec.thickness,
+                exact_thickness=spec.thickness > 0, core=name,
+                face1=None, face2=None, edges=(None,) * 4, face1_side="T+",
+                tag=p.tag, is_component=p.is_component,
+                auto_named=p.auto_named, grain=p.grain,
+                can_rotate=p.can_rotate, extra_length=extra,
+                extra_width=extra, kind=Kind.COVERING, painted_on=p.uid))
+    return out
 
 
 def read_part(raw: RawPart, lib: Library,

@@ -30,7 +30,11 @@ List**.
 - **Paint faces, not just parts.** Cut List reads the model the way
   woodworkers paint it: the material on the large faces is the board,
   a different material on one face is a laminate or veneer, a material on
-  a narrow edge is an edge band.
+  a narrow edge is an edge band. Laminate painted on a face is listed in
+  that laminate's own section too, one piece per face, the board's size
+  plus the laminate's oversize, and laid out on its sheets like laminate
+  drawn on its own. The board can be modelled with or without the
+  laminate's thickness.
 - **Laminate over several boards.** When boards are stacked and glued,
   then laminated or banded as one, draw the laminate or the band as an
   object of its own over the stack — a group with a single face (a 2D
@@ -52,8 +56,9 @@ it later in **Settings…**.
 
 ## 4. Materials: say once what each one is
 
-Open **Materials…**. On the left, every material found on your parts;
-on the right, what it is:
+Open **Materials…**. On the left, every material found on the parts of
+the whole model (whatever is selected or left out by tag), and any
+material already set up for it; on the right, what it is:
 
 | What it is | Means |
 |---|---|
