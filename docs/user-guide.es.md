@@ -1,7 +1,7 @@
 # Cut List para IngeTrazo — guía de uso
 
 *También en [English](user-guide.md) y [Português (Brasil)](user-guide.pt-BR.md).*
-Para la versión 0.2.6, IngeTrazo 0.6.4.2.
+Para la versión 0.2.7, IngeTrazo 0.6.4.2.
 
 Cut List convierte un modelo de mueble en la lista de piezas a cortar,
 la envía al proveedor que corta tus tableros y dibuja los planos de corte
@@ -11,7 +11,7 @@ para tu propia sierra.
 
 ## 1. Instalar
 
-1. Descarga `cutlist-0.2.6.zip` de la página de
+1. Descarga `cutlist-0.2.7.zip` de la página de
    [Releases](https://github.com/ronaldogalves/cutlist-ingetrazo/releases)
    — o instala **Cut List** desde el gestor de extensiones de IngeTrazo.
 2. A mano: en IngeTrazo, **Extensiones ▸ Abrir carpeta de complementos**,
@@ -33,7 +33,11 @@ Cut List aparece como una pestaña en el panel lateral y en **Extensiones
 - **Pinta las caras, no solo las piezas.** Cut List lee el modelo como lo
   pinta el carpintero: el material de las caras grandes es el tablero, un
   material distinto en una cara es un laminado o una chapa de madera, un
-  material en un borde angosto es un canto.
+  material en un borde angosto es un canto. El laminado pintado en una
+  cara también entra en la sección de ese laminado, una pieza por cara,
+  con el tamaño del tablero más el sobrante del laminado, y se distribuye
+  en sus hojas como el laminado dibujado aparte. El tablero puede
+  modelarse con o sin el espesor del laminado.
 - **Laminado sobre varios tableros.** Cuando los tableros se apilan y se
   pegan, y luego se laminan o se enchapan como uno solo, dibuja el
   laminado o el canto como un objeto propio sobre la pila — un grupo con
@@ -57,7 +61,9 @@ cámbialo luego en **Ajustes…**.
 ## 4. Materiales: di una vez qué es cada uno
 
 Abre **Materiales…**. A la izquierda, todos los materiales hallados en
-las piezas; a la derecha, qué es:
+las piezas del modelo entero (sea lo que sea que esté seleccionado o
+dejado fuera por etiqueta) y los ya configurados para él; a la derecha,
+qué es:
 
 | Qué es | Significa |
 |---|---|

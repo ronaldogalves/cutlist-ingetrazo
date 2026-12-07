@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.7 — 2026-12-07
+
+- **Laminate painted on a board's face is counted** (D-020): each face
+  painted with a covering is listed in that covering's section, at the
+  board's size plus the covering's oversize, and laid out on its
+  sheets — as laminate drawn on its own already was. Nothing is added
+  to the model. Clicking the piece shows its board.
+- **Odd thickness**: a board modelled without its painted laminate
+  (18 mm plywood with 0.8 mm laminate) is no longer flagged.
+- **Materials…** lists the materials of the whole model, whatever is
+  selected or left out by tag, and those already set up for it.
+- **Cutting diagrams**: every sheet can be scrolled to; before, the last
+  ones showed only after resizing the window.
+
 ## 0.2.6 — 2026-11-30
 
 - German interface, including cutting plans, labels and export dialogs,

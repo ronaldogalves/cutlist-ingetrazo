@@ -1,7 +1,7 @@
 # Cut List para IngeTrazo — guia de uso
 
 *Também em [English](user-guide.md) e [Español](user-guide.es.md).*
-Para a versão 0.2.6, IngeTrazo 0.6.4.2.
+Para a versão 0.2.7, IngeTrazo 0.6.4.2.
 
 O Cut List transforma um modelo de móvel na lista de peças a cortar,
 envia essa lista para o fornecedor que corta as suas chapas e desenha os
@@ -11,7 +11,7 @@ planos de corte para a sua própria serra.
 
 ## 1. Instalar
 
-1. Baixe `cutlist-0.2.6.zip` na página de
+1. Baixe `cutlist-0.2.7.zip` na página de
    [Releases](https://github.com/ronaldogalves/cutlist-ingetrazo/releases)
    — ou instale o **Cut List** pelo gerenciador de extensões do IngeTrazo.
 2. À mão: no IngeTrazo, **Extensões ▸ Abrir pasta de plugins**,
@@ -32,7 +32,11 @@ List**.
 - **Pinte as faces, não só as peças.** O Cut List lê o modelo como o
   marceneiro pinta: o material das faces grandes é a chapa, um material
   diferente numa face é laminado ou lâmina, um material numa borda
-  estreita é fita de borda.
+  estreita é fita de borda. O laminado pintado numa face também entra
+  na seção desse laminado, uma peça por face, com o tamanho da chapa
+  mais a sobra do laminado, e é distribuído nas suas chapas como o
+  laminado desenhado à parte. A chapa pode ser modelada com ou sem a
+  espessura do laminado.
 - **Laminado sobre várias chapas.** Quando as chapas são empilhadas e
   coladas, e depois laminadas ou encabeçadas como uma só, desenhe o
   laminado ou a fita como um objeto próprio sobre a pilha — um grupo com
@@ -55,7 +59,9 @@ novo" e ele lembra; mude depois em **Ajustes…**.
 ## 4. Materiais: diga uma vez o que cada um é
 
 Abra **Materiais…**. À esquerda, todos os materiais encontrados nas
-peças; à direita, o que ele é:
+peças do modelo inteiro (seja o que for que esteja selecionado ou
+deixado de fora por etiqueta) e os já configurados para ele; à direita,
+o que ele é:
 
 | O que é | Significa |
 |---|---|
