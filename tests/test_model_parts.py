@@ -174,6 +174,28 @@ def test_a_board_modelled_without_its_painted_laminate_is_not_odd():
     assert Flag.ODD_THICKNESS in off.flags
 
 
+def test_a_board_painted_only_on_its_container_is_found():
+    # Regression (Apê Theodora 03, 2026-12-08): doors laminated on both
+    # faces and banded all round, Plywood painted on the component only —
+    # no face showed the board, so they read "(no material)".
+    specs = Library({
+        "Plywood": MaterialSpec("Plywood"),
+        "MD26": MaterialSpec("MD26", role=Role.COVERING),
+        "Formica": MaterialSpec("Formica", role=Role.COVERING),
+        "Fita": MaterialSpec("Fita", role=Role.EDGE_BAND)})
+    faces = box(0.817, 0.416, 0.018, default="Fita",
+                paint={"T+": "MD26", "T-": "Formica"})
+    door = read_part(RawPart(uid="d", name="A_P", faces=faces,
+                             paint="Plywood"), specs)
+    assert door.core == "Plywood" and Flag.NO_MATERIAL not in door.flags
+    assert {door.face1, door.face2} == {"MD26", "Formica"}
+    assert door.edges == ("Fita",) * 4
+    # A covering or band painted on the container is not a board.
+    lam = read_part(RawPart(uid="d", name="A_P", faces=faces, paint="MD26"),
+                    specs)
+    assert lam.core is None and Flag.NO_MATERIAL in lam.flags
+
+
 def test_laminate_painted_on_a_board_becomes_a_piece():
     # Regression (Apê Theodora 03, 2026-12-07): MD26 painted on AB_TAMPO's
     # top was named on the part but never counted or laid out (D-020).

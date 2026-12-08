@@ -74,6 +74,10 @@ class RawPart:
     is_component: bool = False
     #: The name is IngeTrazo's automatic one ("Group 12"), not the user's.
     auto_named: bool = False
+    #: What the group or component is painted with (its own, else its
+    #: nearest painted container's): the board when every face carries a
+    #: laminate or band of its own and none shows it.
+    paint: str | None = None
 
 
 @dataclass(frozen=True)
@@ -228,13 +232,18 @@ def _merge(*buckets: dict) -> dict:
     return out
 
 
-def _find_core(m: Measured, lib: Library) -> str | None:
+def _find_core(m: Measured, lib: Library, paint: str | None = None
+               ) -> str | None:
     """The board: the board-like material on the two faces, else anywhere
-    on the part, else the board a covering says it goes on."""
+    on the part, else the part's own paint (a door laminated on both faces
+    and banded all round shows its plywood nowhere — Apê Theodora 03,
+    2026-12-08), else the board a covering says it goes on."""
     faces = _merge(m.sides.get("T+", {}), m.sides.get("T-", {}))
     core = _dominant(faces, lib.is_board_like)
     if core is None:
         core = _dominant(_merge(*m.sides.values()), lib.is_board_like)
+    if core is None and lib.is_board_like(paint):
+        core = paint
     if core is None:
         for material in _merge(*m.sides.values()):
             spec = lib.get(material)
@@ -379,7 +388,7 @@ def read_part(raw: RawPart, lib: Library,
     piece = _piece_material(m, lib)
     if piece is not None:
         return _read_piece(raw, m, piece, lib, over)
-    core = _find_core(m, lib)
+    core = _find_core(m, lib, raw.paint)
     unassigned: set[str] = set()
 
     def slot(side: str) -> str | None:
