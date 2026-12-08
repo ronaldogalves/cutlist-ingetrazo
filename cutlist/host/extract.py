@@ -161,7 +161,8 @@ def extract(scene, *, use_selection: bool = True,
         out.parts.append(RawPart(
             uid=g.uid, name=g.name, faces=tuple(faces), tag=tag,
             is_component=g.is_component(),
-            auto_named=bool(_AUTO_NAME.match(g.name or ""))))
+            auto_named=bool(_AUTO_NAME.match(g.name or "")),
+            paint=inherited_label))
         out.groups[g.uid] = g
         if outline_uids is None or g.uid in outline_uids:
             out.outlines[g.uid] = _edges(g, world)
