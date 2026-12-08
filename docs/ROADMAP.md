@@ -226,6 +226,8 @@ tested with IngeTrazo 0.6.4.2.
 *0.2.7 published 2026-12-07*: laminate painted on a board's face is counted
 and laid out (D-020); odd thickness, the Materials list and diagram
 scrolling fixed.
+*0.2.8 published 2026-12-08*: a board painted only on its group or component
+is found when every face carries a laminate or band.
 
 - [x] Donation platform chosen (BRIEF §10.5): PIX and GitHub Sponsors
       (D-005, 2026-11-03); `.github/FUNDING.yml`.

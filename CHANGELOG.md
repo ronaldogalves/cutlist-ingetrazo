@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.8 — 2026-12-08
+
+- **A board painted only on its group or component is found**: a door
+  laminated on both faces and banded on every edge, with its plywood
+  painted on the component itself, showed "(no material)". When no
+  face shows a board, the part's own paint is used, if it is a board.
+
 ## 0.2.7 — 2026-12-07
 
 - **Laminate painted on a board's face is counted** (D-020): each face
