@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Tested with IngeTrazo 0.6.5.1.
+
 ## 0.2.8 — 2026-12-08
 
 - **A board painted only on its group or component is found**: a door

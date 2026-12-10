@@ -1,7 +1,7 @@
 # Cut List para IngeTrazo — guía de uso
 
 *También en [English](user-guide.md) y [Português (Brasil)](user-guide.pt-BR.md).*
-Para la versión 0.2.8, IngeTrazo 0.6.4.2.
+Para la versión 0.2.8, IngeTrazo 0.6.5.1.
 
 Cut List convierte un modelo de mueble en la lista de piezas a cortar,
 la envía al proveedor que corta tus tableros y dibuja los planos de corte
